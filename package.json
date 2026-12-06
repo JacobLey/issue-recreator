@@ -1,5 +1,6 @@
 {
-    "name": "issue-recreator",
-    "type": "module",
-    "devDependencies": {}
+  "name": "issue-recreator",
+  "private": true,
+  "type": "module",
+  "devDependencies": {}
 }

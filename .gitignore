@@ -2,10 +2,5 @@
 **/.DS_Store
 
 **/node_modules
-.pnpm-store
-
-**/.eslintcache
 **/dist
-
-.nx/**
-!.nx/package.json
+**/.eslintcache
