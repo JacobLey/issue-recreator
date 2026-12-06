@@ -1,26 +1,27 @@
-# Issue recreator
+# typescript-eslint: `typeToTypeNode` crashes on the tsgo backend
 
-A blank template for reproducing bugs reported to other projects. Each reproduction lives on its own branch, so `main`
-stays empty and every branch starts from the same toolchain: a devcontainer with Node and pnpm pinned.
+Reproduces [typescript-eslint/typescript-eslint#13303](https://github.com/typescript-eslint/typescript-eslint/issues/13303).
 
-A reviewer should only have to read the bug. The template carries the setup (Node, pnpm, a devcontainer) so a branch
-doesn't, and a branch adds only what shows the bug: its dependencies, the files that trigger it, and a README saying how
-to read the result. A reproduction usually demonstrates something failing, so it has no lint, build, test or task
-setup unless the bug is in one of those.
-
-## Starting a reproduction
-
-1. Branch from `main`, named after the bug (e.g. `swc-resolve`).
-2. Add the smallest code that shows the bug, with dependencies pinned to the exact versions in the report.
-3. Replace this README with the steps, ending in what happens and what should have happened:
-
-```md
-# <project>: <short description>
-
-Reproduces <link to the issue>.
+[`eslint.config.js`](./eslint.config.js) has a one-rule plugin that calls `checker.typeToTypeNode` on the type of each
+variable in [`index.ts`](./index.ts), with the project service on the experimental tsgo backend.
 
 1. `pnpm install` (the devcontainer runs it on creation)
-2. `<command>`: <what happens>
+2. `pnpm lint`: ESLint throws
 
-Expected: <what should happen>
-```
+   ```
+   TypeError: Cannot read properties of undefined (reading 'kind')
+   Occurred while linting .../index.ts:1
+   Rule: "repro/type-to-type-node"
+       at isHeritageTypeReference (.../typescript-estree/dist/native/nativeNodeAdapter.js:196:21)
+       at translateNodeKind (.../typescript-estree/dist/native/nativeNodeAdapter.js:210:9)
+       at Object.wrapNode (.../typescript-estree/dist/native/nativeNodeAdapter.js:503:21)
+       at typeToTypeNode (.../typescript-estree/dist/native/nativeCheckerAdapter.js:384:44)
+       at Object.typeToTypeNode (.../typescript-estree/dist/native/nativeCheckerAdapter.js:454:28)
+       at VariableDeclarator (.../eslint.config.js:10:25)
+   ```
+
+3. `pnpm lint:classic`: the same rule on the classic backend passes
+
+Expected: `pnpm lint` passes too.
+
+The adapter seems to read `node.parent.kind` on the node `typeToTypeNode` returns, which has no parent.
