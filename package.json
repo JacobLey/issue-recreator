@@ -2,5 +2,14 @@
   "name": "issue-recreator",
   "private": true,
   "type": "module",
-  "devDependencies": {}
+  "scripts": {
+    "lint": "eslint .",
+    "lint:classic": "CLASSIC=1 eslint ."
+  },
+  "devDependencies": {
+    "@typescript-eslint/parser": "8.74.0",
+    "@typescript/native": "npm:typescript@7.1.0-beta",
+    "eslint": "10.14.0",
+    "typescript": "6.0.2"
+  }
 }

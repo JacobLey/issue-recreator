@@ -1,26 +1,20 @@
-# Issue recreator
+# typescript-eslint: `es2026.*` libs fail to parse on the tsgo backend
 
-A blank template for reproducing bugs reported to other projects. Each reproduction lives on its own branch, so `main`
-stays empty and every branch starts from the same toolchain: a devcontainer with Node and pnpm pinned.
-
-A reviewer should only have to read the bug. The template carries the setup (Node, pnpm, a devcontainer) so a branch
-doesn't, and a branch adds only what shows the bug: its dependencies, the files that trigger it, and a README saying how
-to read the result. A reproduction usually demonstrates something failing, so it has no lint, build, test or task
-setup unless the bug is in one of those.
-
-## Starting a reproduction
-
-1. Branch from `main`, named after the bug (e.g. `swc-resolve`).
-2. Add the smallest code that shows the bug, with dependencies pinned to the exact versions in the report.
-3. Replace this README with the steps, ending in what happens and what should have happened:
-
-```md
-# <project>: <short description>
-
-Reproduces <link to the issue>.
+TypeScript 7.1 resolves `ESNext.Array` (and `ESNext.Collection`, `.Error`, `.Iterator`, `.TypedArrays`) to the new
+`lib.es2026.*.d.ts` files ([microsoft/TypeScript#64096](https://github.com/microsoft/TypeScript/pull/64096)).
+[`tsconfig.json`](./tsconfig.json) lists `ESNext.Array`, and [`eslint.config.js`](./eslint.config.js) parses
+[`index.ts`](./index.ts) with the project service on the experimental tsgo backend. No rules are needed.
 
 1. `pnpm install` (the devcontainer runs it on creation)
-2. `<command>`: <what happens>
+2. `pnpm lint`: parsing fails
 
-Expected: <what should happen>
-```
+   ```
+   index.ts
+     0:0  error  Parsing error: Invalid value for lib provided: es2026.array
+   ```
+
+3. `pnpm lint:classic`: the same file on the classic backend passes
+
+Expected: `pnpm lint` passes too.
+
+Also fails on `@typescript-eslint/parser` 8.75.0 and 8.75.1-alpha.12.
